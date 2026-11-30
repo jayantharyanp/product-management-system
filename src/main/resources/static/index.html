@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <script>
+        // apply saved theme before paint to avoid a flash
+        try { document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('pms-theme') || 'light'); } catch (e) {}
+    </script>
+</head>
+<body>
+
+<!-- Top bar -->
+<nav class="topbar">
+    <div class="container-xl d-flex align-items-center justify-content-between">
+        <a class="brand" href="/">
+            <span class="brand-logo"><i class="bi bi-box-seam"></i></span>
+            <span>Product<span class="brand-light">Manager</span></span>
+        </a>
+        <button type="button" class="btn btn-icon" id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <i class="bi bi-moon-stars" id="themeIcon"></i>
+        </button>
+    </div>
+</nav>
+
+<main class="container-xl py-4">
+
+    <!-- Page heading -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="page-title">Inventory</h1>
+            <p class="page-sub mb-0">Manage products, track stock levels and run quick reports.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg-custom" id="addBtn">
+            <i class="bi bi-plus-lg me-1"></i> Add Product
+        </button>
+    </div>
+
+    <!-- Stats -->
+    <section class="row g-3 mb-4" aria-label="Inventory summary">
+        <div class="col-6 col-lg-3">
+            <div class="stat">
+                <div class="stat-icon bg-indigo"><i class="bi bi-boxes"></i></div>
+                <div><div class="stat-label">Total Products</div><div class="stat-value" id="statTotal">0</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat">
+                <div class="stat-icon bg-green"><i class="bi bi-stack"></i></div>
+                <div><div class="stat-label">Units in Stock</div><div class="stat-value" id="statUnits">0</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat">
+                <div class="stat-icon bg-amber"><i class="bi bi-exclamation-triangle"></i></div>
+                <div><div class="stat-label">Low Stock</div><div class="stat-value" id="statLow">0</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat">
+                <div class="stat-icon bg-sky"><i class="bi bi-currency-rupee"></i></div>
+                <div><div class="stat-label">Inventory Value</div><div class="stat-value" id="statValue">0</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product panel -->
+    <section class="panel" aria-label="Product list">
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control" id="searchInput" placeholder="Search by name or category..." aria-label="Search products">
+            </div>
+            <select class="form-select" id="categorySelect" aria-label="Filter by category">
+                <option value="">All categories</option>
+            </select>
+            <select class="form-select" id="statusSelect" aria-label="Filter by status">
+                <option value="">Any status</option>
+                <option value="in">In stock</option>
+                <option value="low">Low stock</option>
+                <option value="out">Out of stock</option>
+            </select>
+            <button type="button" class="btn btn-soft" id="reportToggle" data-bs-toggle="collapse" data-bs-target="#reportPanel" aria-expanded="false">
+                <i class="bi bi-bar-chart-line me-1"></i> Reports
+            </button>
+        </div>
+
+        <!-- Reports (collapsible) -->
+        <div class="collapse" id="reportPanel">
+            <div class="report-wrap">
+                <form id="priceReportForm" class="report-item" novalidate>
+                    <label for="minPrice" class="form-label">Price at least (&#8377;)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="minPrice" min="0" step="0.01" placeholder="e.g. 1000" required>
+                        <button type="submit" class="btn btn-soft">Run</button>
+                        <div class="invalid-feedback">Enter a price of 0 or more.</div>
+                    </div>
+                </form>
+                <form id="categoryReportForm" class="report-item" novalidate>
+                    <label for="categoryFilter" class="form-label">By category</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="categoryFilter" list="categoryList" maxlength="50" placeholder="e.g. Electronics" required>
+                        <datalist id="categoryList"></datalist>
+                        <button type="submit" class="btn btn-soft">Run</button>
+                        <div class="invalid-feedback">Enter a category.</div>
+                    </div>
+                </form>
+                <form id="topStockForm" class="report-item" novalidate>
+                    <label for="topLimit" class="form-label">Top stock (how many)</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="topLimit" min="1" max="100" step="1" value="5" required>
+                        <button type="submit" class="btn btn-soft">Run</button>
+                        <div class="invalid-feedback">Enter a whole number from 1 to 100.</div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- View label -->
+        <div class="view-bar">
+            <div class="d-flex align-items-center gap-2">
+                <span class="view-chip" id="viewLabel">All products</span>
+                <span class="text-muted small" id="countLabel"></span>
+            </div>
+            <button type="button" class="btn btn-link btn-sm text-decoration-none" id="showAllBtn">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+            </button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" id="productTable">
+                <thead>
+                <tr>
+                    <th scope="col" class="sortable" data-sort="productId">ID <i class="bi"></i></th>
+                    <th scope="col" class="sortable" data-sort="productName">Product <i class="bi"></i></th>
+                    <th scope="col" class="sortable" data-sort="category">Category <i class="bi"></i></th>
+                    <th scope="col" class="sortable text-end" data-sort="price">Price <i class="bi"></i></th>
+                    <th scope="col" class="sortable" data-sort="quantity" style="min-width:150px">Stock <i class="bi"></i></th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="productTableBody">
+                <tr><td colspan="7" class="state-cell"><div class="spinner-border spinner-border-sm me-2"></div>Loading products...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer class="text-center text-muted small py-4">
+    Product Management System &middot; REST API at <code>/api/v1/products</code>
+</footer>
+
+<!-- Toasts -->
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastArea" aria-live="polite"></div>
+
+<!-- Add / Edit modal -->
+<div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="productForm" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="productModalTitle">Add Product</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="formError" class="alert alert-danger d-none" role="alert"></div>
+                <input type="hidden" id="productId">
+                <div class="mb-3">
+                    <label for="productName" class="form-label">Product name</label>
+                    <input type="text" class="form-control" id="productName" name="productName" maxlength="100" placeholder="e.g. Wireless Mouse" required>
+                    <div class="invalid-feedback" id="productNameFb">Product name is required (max 100 characters).</div>
+                </div>
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category</label>
+                    <input type="text" class="form-control" id="category" name="category" maxlength="50" list="categoryList" placeholder="e.g. Electronics" required>
+                    <div class="invalid-feedback" id="categoryFb">Category is required (max 50 characters).</div>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <label for="price" class="form-label">Price (&#8377;)</label>
+                        <input type="number" class="form-control" id="price" name="price" min="0.01" step="0.01" required>
+                        <div class="invalid-feedback" id="priceFb">Price must be greater than 0.00.</div>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label for="quantity" class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="quantity" name="quantity" min="0" step="1" required>
+                        <div class="invalid-feedback" id="quantityFb">Quantity must be a whole number, 0 or more.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content text-center">
+            <div class="modal-body pt-4">
+                <div class="del-icon"><i class="bi bi-trash3"></i></div>
+                <h2 class="fs-5 mt-3" id="deleteModalTitle">Delete product?</h2>
+                <p class="text-muted mb-0"><strong id="deleteName"></strong> will be permanently removed.</p>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pb-4">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
